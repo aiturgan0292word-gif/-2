@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Control Work</title>
+
+    <style>
+        .hidden { display: none; }
+        .active { background: yellow; }
+    </style>
+</head>
+<body>
+
+
+<div id="buttons">
+    <button>red</button>
+    <button>green</button>
+    <button>blue</button>
+    <button>yellow</button>
+    <button>purple</button>
+</div>
+
+<script>
+document.getElementById("buttons").addEventListener("click", (e) => {
+    if (e.target.tagName === "BUTTON") {
+        document.body.style.backgroundColor = e.target.textContent;
+    }
+});
+</script>
+
+<hr>
+
+
+<button id="toggle">Открыть меню</button>
+
+<ul id="menu" class="hidden">
+    <li>Главная</li>
+    <li>О нас</li>
+    <li>Контакты</li>
+</ul>
+
+<script>
+const btn = document.getElementById("toggle");
+const menu = document.getElementById("menu");
+
+btn.addEventListener("click", () => {
+    menu.classList.toggle("hidden");
+});
+
+menu.addEventListener("click", (e) => {
+    if (e.target.tagName === "LI") {
+        document.querySelectorAll("#menu li").forEach(li => {
+            li.classList.remove("active");
+        });
+
+        e.target.classList.add("active");
+    }
+});
+</script>
+
+<hr>
+
+
+<div id="counter">0</div>
+
+
+<script>
+let count = 0;
+const el = document.getElementById("counter");
+
+const interval = setInterval(() => {
+    count++;
+    el.textContent = count;
+
+    if (count === 100) {
+        clearInterval(interval);
+    }
+}, 1);
+</script>
+
+<hr>
+
+
+<input id="search" placeholder="Поиск..." />
+<button id="load">Загрузить</button>
+
+<div id="list"></div>
+
+<script>
+let products = [];
+
+document.getElementById("load").addEventListener("click", async () => {
+    try {
+        const res = await fetch("https://fakestoreapi.com/products");
+        products = await res.json();
+        render(products);
+    } catch (err) {
+        console.error(err);
+    }
+});
+
+document.getElementById("search").addEventListener("input", (e) => {
+    const value = e.target.value.toLowerCase();
+
+    const filtered = products.filter(p =>
+        p.title.toLowerCase().includes(value)
+    );
+
+    render(filtered);
+});
+
+function render(list) {
+    const container = document.getElementById("list");
+    container.innerHTML = "";
+
+    list.forEach(p => {
+        const div = document.createElement("div");
+        div.innerHTML = `
+            <h3>${p.title}</h3>
+            <p>Price: $${p.price}</p>
+            <p>Rating: ${p.rating?.rate || "no rating"}</p>
+        `;
+        container.appendChild(div);
+    });
+}
+</script>
+
+</body>
+</html>
